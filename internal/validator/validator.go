@@ -26,7 +26,7 @@ func init() {
 	}
 }
 
-func Validate(v any) error {
+func ValidateStruct(v any) error {
 	err := validate.Struct(v)
 	if err == nil {
 		return nil

@@ -1,0 +1,27 @@
+info:
+  name: Create
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseURL}}/orders"
+  body:
+    type: json
+    data: |-
+      {
+        "items": [
+          {
+            "product_id": "3MjTYVZxc6DtGVmlm1EBJh643EP",
+            "quantity": 1
+          }
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

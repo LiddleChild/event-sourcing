@@ -6,15 +6,6 @@ info:
 http:
   method: GET
   url: "{{baseURL}}/products/{{id}}"
-  body:
-    type: json
-    data: |-
-      {
-        "sku": "p-1",
-        "name": "Sample Product",
-        "description": "A sample product",
-        "price": 10000
-      }
   auth: inherit
 
 runtime:

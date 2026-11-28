@@ -8,6 +8,7 @@ import (
 	"github.com/LiddleChild/event-soucing/internal/apperror"
 	"github.com/LiddleChild/event-soucing/internal/application/product"
 	"github.com/LiddleChild/event-soucing/internal/httputil"
+	"github.com/LiddleChild/event-soucing/internal/validator"
 )
 
 type ProductHandler struct {
@@ -23,6 +24,10 @@ func NewProductHandler(productSvc product.Service) ProductHandler {
 func (h ProductHandler) CreateProduct(w http.ResponseWriter, r *http.Request) error {
 	var req ProductRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		return fmt.Errorf("%w: %v", apperror.ErrInvalidInput, err)
+	}
+
+	if err := validator.ValidateStruct(req); err != nil {
 		return fmt.Errorf("%w: %v", apperror.ErrInvalidInput, err)
 	}
 
@@ -65,6 +70,10 @@ func (h ProductHandler) GetProductByID(w http.ResponseWriter, r *http.Request) e
 func (h ProductHandler) UpdateProductByID(w http.ResponseWriter, r *http.Request) error {
 	var req ProductRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		return fmt.Errorf("%w: %v", apperror.ErrInvalidInput, err)
+	}
+
+	if err := validator.ValidateStruct(req); err != nil {
 		return fmt.Errorf("%w: %v", apperror.ErrInvalidInput, err)
 	}
 

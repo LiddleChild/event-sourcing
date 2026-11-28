@@ -1,0 +1,66 @@
+package order
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/LiddleChild/event-soucing/internal/apperror"
+	"github.com/LiddleChild/event-soucing/internal/application"
+	"github.com/LiddleChild/event-soucing/internal/domain/order"
+)
+
+type Service struct {
+	eventRepo   application.OrderEventRepository
+	productRepo application.ProductRepository
+}
+
+func NewService(
+	eventRepo application.OrderEventRepository,
+	productRepo application.ProductRepository,
+) Service {
+	return Service{
+		eventRepo:   eventRepo,
+		productRepo: productRepo,
+	}
+}
+
+type CreateCommand struct {
+	Items []CreateOrderItem
+}
+
+type CreateOrderItem struct {
+	ProductID string
+	Quantity  uint
+}
+
+func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, error) {
+	items := make([]order.OrderItem, 0, len(cmd.Items))
+
+	for _, item := range cmd.Items {
+		p, err := svc.productRepo.GetByID(ctx, item.ProductID)
+		if err != nil {
+			return order.Order{}, err
+		}
+
+		items = append(items, order.OrderItem{
+			ProductID:    p.ID,
+			ProductSKU:   p.SKU,
+			ProductName:  p.Name,
+			ProductPrice: p.Price,
+			Quantity:     item.Quantity,
+		})
+	}
+
+	o, err := order.Create(order.CreateCommand{
+		Items: items,
+	})
+	if err != nil {
+		return order.Order{}, fmt.Errorf("%w: %w", apperror.ErrInvalidInput, err)
+	}
+
+	if err := svc.eventRepo.Append(ctx, o.ID, o.Version, o.Events()); err != nil {
+		return order.Order{}, err
+	}
+
+	return o, nil
+}

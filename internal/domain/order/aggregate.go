@@ -2,6 +2,8 @@ package order
 
 import (
 	"time"
+
+	"github.com/LiddleChild/event-soucing/internal/domain"
 )
 
 type Order struct {
@@ -12,4 +14,10 @@ type Order struct {
 	CompletedAt *time.Time
 	CancelledAt *time.Time
 	Version     uint
+
+	events []domain.Event
+}
+
+func (order Order) Events() []domain.Event {
+	return order.events
 }

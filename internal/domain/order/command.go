@@ -1,29 +1,24 @@
 package order
 
 import (
+	"errors"
 	"time"
 
+	"github.com/LiddleChild/event-soucing/internal/domain"
 	"github.com/segmentio/ksuid"
-	"github.com/shopspring/decimal"
 )
 
 type CreateCommand struct {
-	OrderItems []OrderItemParam
+	Items []OrderItem
 }
 
-type OrderItemParam struct {
-	ProductID    string
-	ProductSKU   string
-	ProductName  string
-	ProductPrice decimal.Decimal
-	Quantity     uint
-}
+func Create(cmd CreateCommand) (Order, error) {
+	if len(cmd.Items) == 0 {
+		return Order{}, errors.New("empty items")
+	}
 
-func Create(cmd CreateCommand) Order {
-	now := time.Now()
-
-	items := make([]OrderItem, len(cmd.OrderItems))
-	for i, param := range cmd.OrderItems {
+	items := make([]OrderItem, len(cmd.Items))
+	for i, param := range cmd.Items {
 		items[i] = OrderItem{
 			ProductID:    param.ProductID,
 			ProductSKU:   param.ProductSKU,
@@ -33,13 +28,30 @@ func Create(cmd CreateCommand) Order {
 		}
 	}
 
-	return Order{
-		ID:          ksuid.New().String(),
-		Status:      OrderStatusPending,
-		Items:       items,
-		CreatedAt:   now,
-		CompletedAt: nil,
-		CancelledAt: nil,
-		Version:     0,
+	createdEvent := OrderCreatedEvent{
+		ID:        ksuid.New().String(),
+		Items:     items,
+		CreatedAt: time.Now(),
 	}
+
+	order := Order{
+		Version: 0,
+	}
+
+	order = order.Apply(createdEvent)
+	order.events = append(order.events, createdEvent)
+
+	return order, nil
+}
+
+func (order Order) Apply(event domain.Event) Order {
+	switch event := event.(type) {
+	case OrderCreatedEvent:
+		order.ID = event.ID
+		order.Status = OrderStatusPending
+		order.Items = event.Items
+		order.CreatedAt = event.CreatedAt
+	}
+
+	return order
 }
