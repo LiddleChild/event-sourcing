@@ -3,6 +3,8 @@ package order
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 
 	"github.com/LiddleChild/event-soucing/internal/apperror"
 	"github.com/LiddleChild/event-soucing/internal/application"
@@ -63,6 +65,33 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 	}
 
 	return o, nil
+}
+
+func (svc Service) List(ctx context.Context) ([]order.Order, error) {
+	events, err := svc.eventRepo.ListAll(ctx)
+	switch {
+	case err != nil:
+		return nil, err
+	case len(events) == 0:
+		return nil, apperror.ErrNotFound
+	}
+
+	orderMaps := make(map[string]order.Order)
+	for _, event := range events {
+		o, ok := orderMaps[event.AggregateID()]
+		if !ok {
+			o = order.New()
+		}
+
+		o = o.Apply(event)
+		o.Version++
+
+		orderMaps[event.AggregateID()] = o
+	}
+
+	return slices.SortedFunc(maps.Values(orderMaps), func(a, b order.Order) int {
+		return b.CreatedAt.Compare(a.CreatedAt)
+	}), nil
 }
 
 func (svc Service) GetByID(ctx context.Context, id string) (order.Order, error) {

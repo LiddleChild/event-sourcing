@@ -120,3 +120,35 @@ order by version asc`
 
 	return events, nil
 }
+
+func (db OrderEventDatabase) ListAll(ctx context.Context) ([]domain.Event, error) {
+	const query = `
+select event_name, data
+from order_events
+order by version asc`
+
+	rows, err := db.client.QueryContext(ctx, query)
+	if err != nil {
+		return nil, fmt.Errorf("load events for all order: %w", err)
+	}
+	defer rows.Close()
+
+	events := make([]domain.Event, 0)
+	for rows.Next() {
+		var model orderEventModel
+		if err := rows.Scan(&model.EventName, &model.Data); err != nil {
+			return nil, fmt.Errorf("scan event for all order: %w", err)
+		}
+
+		event, err := model.toDomain()
+		if err != nil {
+			return nil, fmt.Errorf("event for order: %w", err)
+		}
+		events = append(events, event)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate events for order: %w", err)
+	}
+
+	return events, nil
+}

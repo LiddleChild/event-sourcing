@@ -19,4 +19,5 @@ type ProductRepository interface {
 type OrderEventRepository interface {
 	Append(ctx context.Context, id string, currentVersion uint, events []domain.Event) error
 	ListByID(ctx context.Context, id string) ([]domain.Event, error)
+	ListAll(ctx context.Context) ([]domain.Event, error)
 }

@@ -14,7 +14,11 @@ type OrderCreatedEvent struct {
 	CreatedAt time.Time
 }
 
-func (OrderCreatedEvent) Name() string {
+func (event OrderCreatedEvent) AggregateID() string {
+	return event.ID
+}
+
+func (event OrderCreatedEvent) Name() string {
 	return "order.created"
 }
 
@@ -29,7 +33,11 @@ type OrderCancelledEvent struct {
 	CancelledAt time.Time
 }
 
-func (OrderCancelledEvent) Name() string {
+func (event OrderCancelledEvent) AggregateID() string {
+	return event.ID
+}
+
+func (event OrderCancelledEvent) Name() string {
 	return "order.cancelled"
 }
 
@@ -44,7 +52,11 @@ type OrderCompletedEvent struct {
 	CompletedAt time.Time
 }
 
-func (OrderCompletedEvent) Name() string {
+func (event OrderCompletedEvent) AggregateID() string {
+	return event.ID
+}
+
+func (event OrderCompletedEvent) Name() string {
 	return "order.completed"
 }
 

@@ -42,7 +42,23 @@ func (h OrderHandler) CreateOrder(w http.ResponseWriter, r *http.Request) error 
 		return err
 	}
 
-	return httputil.WriteResponse(w, http.StatusCreated, toOrderResponse(created))
+	return httputil.WriteResponse(w, http.StatusCreated, toOrder(created))
+}
+
+func (h OrderHandler) ListOrder(w http.ResponseWriter, r *http.Request) error {
+	orders, err := h.orderSvc.List(r.Context())
+	if err != nil {
+		return err
+	}
+
+	data := make([]Order, 0, len(orders))
+	for _, order := range orders {
+		data = append(data, toOrder(order))
+	}
+
+	return httputil.WriteResponse(w, http.StatusOK, OrderList{
+		Data: data,
+	})
 }
 
 func (h OrderHandler) GetOrderByID(w http.ResponseWriter, r *http.Request) error {
@@ -51,7 +67,7 @@ func (h OrderHandler) GetOrderByID(w http.ResponseWriter, r *http.Request) error
 		return err
 	}
 
-	return httputil.WriteResponse(w, http.StatusOK, toOrderResponse(order))
+	return httputil.WriteResponse(w, http.StatusOK, toOrder(order))
 }
 
 func (h OrderHandler) CancelOrderByID(w http.ResponseWriter, r *http.Request) error {
@@ -60,7 +76,7 @@ func (h OrderHandler) CancelOrderByID(w http.ResponseWriter, r *http.Request) er
 		return err
 	}
 
-	return httputil.WriteResponse(w, http.StatusOK, toOrderResponse(order))
+	return httputil.WriteResponse(w, http.StatusOK, toOrder(order))
 }
 
 func (h OrderHandler) CompleteOrderByID(w http.ResponseWriter, r *http.Request) error {
@@ -69,5 +85,5 @@ func (h OrderHandler) CompleteOrderByID(w http.ResponseWriter, r *http.Request) 
 		return err
 	}
 
-	return httputil.WriteResponse(w, http.StatusOK, toOrderResponse(order))
+	return httputil.WriteResponse(w, http.StatusOK, toOrder(order))
 }

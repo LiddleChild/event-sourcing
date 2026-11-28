@@ -49,6 +49,7 @@ func run() error {
 	mux.Handle("PATCH /orders/{id}/cancel", httputil.WrapHandler(orderHandler.CancelOrderByID))
 	mux.Handle("PATCH /orders/{id}/complete", httputil.WrapHandler(orderHandler.CompleteOrderByID))
 	mux.Handle("GET /orders/{id}", httputil.WrapHandler(orderHandler.GetOrderByID))
+	mux.Handle("GET /orders", httputil.WrapHandler(orderHandler.ListOrder))
 
 	srv := http.Server{
 		Addr:    ":8080",

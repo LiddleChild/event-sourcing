@@ -30,7 +30,11 @@ type OrderItem struct {
 	Quantity     uint   `json:"quantity"`
 }
 
-func toOrderResponse(value order.Order) Order {
+type OrderList struct {
+	Data []Order `json:"data"`
+}
+
+func toOrder(value order.Order) Order {
 	items := make([]OrderItem, 0, len(value.Items))
 	for _, item := range value.Items {
 		items = append(items, OrderItem{
