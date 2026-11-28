@@ -33,8 +33,8 @@ func run() error {
 	productService := product.NewService(productDatabase)
 	productHandler := handler.NewProductHandler(productService)
 
-	orderEventDatabase := sqlite.NewOrderEventDatabase(db)
-	orderService := order.NewService(orderEventDatabase, productDatabase)
+	eventDatabase := sqlite.NewEventDatabase(db)
+	orderService := order.NewService(eventDatabase, productDatabase)
 	orderHandler := handler.NewOrderHandler(orderService)
 
 	mux := http.NewServeMux()

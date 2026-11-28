@@ -16,8 +16,8 @@ type ProductRepository interface {
 	DeleteByID(ctx context.Context, id string) error
 }
 
-type OrderEventRepository interface {
-	Append(ctx context.Context, id string, currentVersion uint, events []domain.Event) error
-	ListByID(ctx context.Context, id string) ([]domain.Event, error)
-	ListAll(ctx context.Context) ([]domain.Event, error)
+type EventRepository interface {
+	Append(ctx context.Context, currentVersion uint, events []domain.Event) error
+	ListByID(ctx context.Context, aggregateType, aggregateID string) ([]domain.Event, error)
+	ListAll(ctx context.Context, aggregateType string) ([]domain.Event, error)
 }

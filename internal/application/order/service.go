@@ -12,12 +12,12 @@ import (
 )
 
 type Service struct {
-	eventRepo   application.OrderEventRepository
+	eventRepo   application.EventRepository
 	productRepo application.ProductRepository
 }
 
 func NewService(
-	eventRepo application.OrderEventRepository,
+	eventRepo application.EventRepository,
 	productRepo application.ProductRepository,
 ) Service {
 	return Service{
@@ -60,7 +60,7 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 		return order.Order{}, fmt.Errorf("%w: %w", apperror.ErrInvalidInput, err)
 	}
 
-	if err := svc.eventRepo.Append(ctx, o.ID, o.Version, o.Events()); err != nil {
+	if err := svc.eventRepo.Append(ctx, o.Version, o.Events()); err != nil {
 		return order.Order{}, err
 	}
 
@@ -68,7 +68,7 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 }
 
 func (svc Service) List(ctx context.Context) ([]order.Order, error) {
-	events, err := svc.eventRepo.ListAll(ctx)
+	events, err := svc.eventRepo.ListAll(ctx, "order")
 	switch {
 	case err != nil:
 		return nil, err
@@ -95,7 +95,7 @@ func (svc Service) List(ctx context.Context) ([]order.Order, error) {
 }
 
 func (svc Service) GetByID(ctx context.Context, id string) (order.Order, error) {
-	events, err := svc.eventRepo.ListByID(ctx, id)
+	events, err := svc.eventRepo.ListByID(ctx, "order", id)
 	switch {
 	case err != nil:
 		return order.Order{}, err
@@ -123,7 +123,7 @@ func (svc Service) CancelByID(ctx context.Context, id string) (order.Order, erro
 		return order.Order{}, fmt.Errorf("%w: %w", apperror.ErrInvalidInput, err)
 	}
 
-	if err := svc.eventRepo.Append(ctx, o.ID, o.Version, o.Events()); err != nil {
+	if err := svc.eventRepo.Append(ctx, o.Version, o.Events()); err != nil {
 		return order.Order{}, err
 	}
 
@@ -141,7 +141,7 @@ func (svc Service) CompleteByID(ctx context.Context, id string) (order.Order, er
 		return order.Order{}, fmt.Errorf("%w: %w", apperror.ErrInvalidInput, err)
 	}
 
-	if err := svc.eventRepo.Append(ctx, o.ID, o.Version, o.Events()); err != nil {
+	if err := svc.eventRepo.Append(ctx, o.Version, o.Events()); err != nil {
 		return order.Order{}, err
 	}
 

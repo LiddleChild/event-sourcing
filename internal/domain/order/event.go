@@ -14,6 +14,10 @@ type OrderCreatedEvent struct {
 	CreatedAt time.Time
 }
 
+func (event OrderCreatedEvent) AggregateType() string {
+	return "order"
+}
+
 func (event OrderCreatedEvent) AggregateID() string {
 	return event.ID
 }
@@ -33,6 +37,10 @@ type OrderCancelledEvent struct {
 	CancelledAt time.Time
 }
 
+func (event OrderCancelledEvent) AggregateType() string {
+	return "order"
+}
+
 func (event OrderCancelledEvent) AggregateID() string {
 	return event.ID
 }
@@ -50,6 +58,10 @@ var _ domain.Event = OrderCompletedEvent{}
 type OrderCompletedEvent struct {
 	ID          string
 	CompletedAt time.Time
+}
+
+func (event OrderCompletedEvent) AggregateType() string {
+	return "order"
 }
 
 func (event OrderCompletedEvent) AggregateID() string {
