@@ -87,3 +87,36 @@ values (?, ?, ?, ?, ?, ?, ?)
 
 	return nil
 }
+
+func (db OrderEventDatabase) Load(ctx context.Context, orderID string) ([]domain.Event, error) {
+	const query = `
+select event_name, data
+from order_events
+where order_id = ?
+order by version asc`
+
+	rows, err := db.client.QueryContext(ctx, query, orderID)
+	if err != nil {
+		return nil, fmt.Errorf("load events for order %q: %w", orderID, err)
+	}
+	defer rows.Close()
+
+	events := make([]domain.Event, 0)
+	for rows.Next() {
+		var model orderEventModel
+		if err := rows.Scan(&model.EventName, &model.Data); err != nil {
+			return nil, fmt.Errorf("scan event for order %q: %w", orderID, err)
+		}
+
+		event, err := model.toDomain()
+		if err != nil {
+			return nil, fmt.Errorf("event for order %q: %w", orderID, err)
+		}
+		events = append(events, event)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate events for order %q: %w", orderID, err)
+	}
+
+	return events, nil
+}

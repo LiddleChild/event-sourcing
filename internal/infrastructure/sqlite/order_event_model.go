@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/LiddleChild/event-soucing/internal/domain"
+	domainorder "github.com/LiddleChild/event-soucing/internal/domain/order"
 	"github.com/segmentio/ksuid"
 )
 
@@ -34,4 +35,19 @@ func toOrderModel(orderID string, version uint, event domain.Event, recordedAt t
 		OccurredAt: event.OccurredAt().UTC(),
 		RecordedAt: recordedAt,
 	}, nil
+}
+
+func (model orderEventModel) toDomain() (domain.Event, error) {
+	switch model.EventName {
+	case (domainorder.OrderCreatedEvent{}).Name():
+		var event domainorder.OrderCreatedEvent
+		if err := json.Unmarshal([]byte(model.Data), &event); err != nil {
+			return nil, fmt.Errorf("decode %q order event: %w", model.EventName, err)
+		}
+
+		return event, nil
+
+	default:
+		return nil, fmt.Errorf("unknown order event %q", model.EventName)
+	}
 }

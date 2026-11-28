@@ -44,3 +44,12 @@ func (h OrderHandler) CreateOrder(w http.ResponseWriter, r *http.Request) error 
 
 	return httputil.WriteResponse(w, http.StatusCreated, toOrderResponse(created))
 }
+
+func (h OrderHandler) GetOrderByID(w http.ResponseWriter, r *http.Request) error {
+	found, err := h.orderSvc.GetByID(r.Context(), r.PathValue("id"))
+	if err != nil {
+		return err
+	}
+
+	return httputil.WriteResponse(w, http.StatusOK, toOrderResponse(found))
+}

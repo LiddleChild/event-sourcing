@@ -46,6 +46,7 @@ func run() error {
 	mux.Handle("DELETE /products/{id}", httputil.WrapHandler(productHandler.DeleteProductByID))
 
 	mux.Handle("POST /orders", httputil.WrapHandler(orderHandler.CreateOrder))
+	mux.Handle("GET /orders/{id}", httputil.WrapHandler(orderHandler.GetOrderByID))
 
 	srv := http.Server{
 		Addr:    ":8080",

@@ -64,3 +64,20 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 
 	return o, nil
 }
+
+func (svc Service) GetByID(ctx context.Context, id string) (order.Order, error) {
+	events, err := svc.eventRepo.Load(ctx, id)
+	switch {
+	case err != nil:
+		return order.Order{}, err
+	case len(events) == 0:
+		return order.Order{}, apperror.ErrNotFound
+	}
+
+	o := order.New()
+	for _, event := range events {
+		o = o.Apply(event)
+	}
+
+	return o, nil
+}

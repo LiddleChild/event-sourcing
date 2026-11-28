@@ -8,6 +8,12 @@ import (
 	"github.com/segmentio/ksuid"
 )
 
+func New() Order {
+	return Order{
+		Version: 0,
+	}
+}
+
 type CreateCommand struct {
 	Items []OrderItem
 }
@@ -34,11 +40,7 @@ func Create(cmd CreateCommand) (Order, error) {
 		CreatedAt: time.Now(),
 	}
 
-	order := Order{
-		Version: 0,
-	}
-
-	order = order.Apply(createdEvent)
+	order := New().Apply(createdEvent)
 	order.events = append(order.events, createdEvent)
 
 	return order, nil
