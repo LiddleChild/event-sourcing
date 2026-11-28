@@ -30,11 +30,12 @@ func run() error {
 	defer db.Close()
 
 	productDatabase := sqlite.NewProductDatabase(db)
-	productService := product.NewService(productDatabase)
-	productHandler := handler.NewProductHandler(productService)
-
 	eventDatabase := sqlite.NewEventDatabase(db)
+
+	productService := product.NewService(eventDatabase, productDatabase)
 	orderService := order.NewService(eventDatabase, productDatabase)
+
+	productHandler := handler.NewProductHandler(productService)
 	orderHandler := handler.NewOrderHandler(orderService)
 
 	mux := http.NewServeMux()

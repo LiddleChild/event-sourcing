@@ -7,16 +7,22 @@ import (
 
 	"github.com/LiddleChild/event-soucing/internal/apperror"
 	"github.com/LiddleChild/event-soucing/internal/application"
+	"github.com/LiddleChild/event-soucing/internal/domain/inventory"
 	"github.com/LiddleChild/event-soucing/internal/domain/product"
 	"github.com/shopspring/decimal"
 )
 
 type Service struct {
+	eventRepo   application.EventRepository
 	productRepo application.ProductRepository
 }
 
-func NewService(productRepo application.ProductRepository) Service {
+func NewService(
+	eventRepo application.EventRepository,
+	productRepo application.ProductRepository,
+) Service {
 	return Service{
+		eventRepo:   eventRepo,
 		productRepo: productRepo,
 	}
 }
@@ -48,6 +54,12 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (product.Produ
 	}
 
 	if err := svc.productRepo.Create(ctx, p); err != nil {
+		return product.Product{}, err
+	}
+
+	i := inventory.Create(p.ID)
+
+	if err := svc.eventRepo.Append(ctx, i.Version, i.Events()); err != nil {
 		return product.Product{}, err
 	}
 
