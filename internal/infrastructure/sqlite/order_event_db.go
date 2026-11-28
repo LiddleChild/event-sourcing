@@ -88,7 +88,7 @@ values (?, ?, ?, ?, ?, ?, ?)
 	return nil
 }
 
-func (db OrderEventDatabase) Load(ctx context.Context, orderID string) ([]domain.Event, error) {
+func (db OrderEventDatabase) ListByID(ctx context.Context, orderID string) ([]domain.Event, error) {
 	const query = `
 select event_name, data
 from order_events

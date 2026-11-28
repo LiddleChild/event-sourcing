@@ -66,7 +66,7 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 }
 
 func (svc Service) GetByID(ctx context.Context, id string) (order.Order, error) {
-	events, err := svc.eventRepo.Load(ctx, id)
+	events, err := svc.eventRepo.ListByID(ctx, id)
 	switch {
 	case err != nil:
 		return order.Order{}, err

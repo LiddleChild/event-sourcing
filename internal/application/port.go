@@ -18,5 +18,5 @@ type ProductRepository interface {
 
 type OrderEventRepository interface {
 	Append(ctx context.Context, id string, currentVersion uint, events []domain.Event) error
-	Load(ctx context.Context, id string) ([]domain.Event, error)
+	ListByID(ctx context.Context, id string) ([]domain.Event, error)
 }
