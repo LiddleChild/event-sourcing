@@ -46,7 +46,11 @@ func Create(cmd CreateCommand) (Order, error) {
 	return order, nil
 }
 
-func (order Order) Cancel() Order {
+func (order Order) Cancel() (Order, error) {
+	if order.Status != OrderStatusPending {
+		return Order{}, errors.New("order is already at terminal status")
+	}
+
 	cancelledEvent := OrderCancelledEvent{
 		ID:          order.ID,
 		CancelledAt: time.Now(),
@@ -55,7 +59,23 @@ func (order Order) Cancel() Order {
 	order = order.Apply(cancelledEvent)
 	order.events = append(order.events, cancelledEvent)
 
-	return order
+	return order, nil
+}
+
+func (order Order) Complete() (Order, error) {
+	if order.Status != OrderStatusPending {
+		return Order{}, errors.New("order is already at terminal status")
+	}
+
+	completedEvent := OrderCompletedEvent{
+		ID:          order.ID,
+		CompletedAt: time.Now(),
+	}
+
+	order = order.Apply(completedEvent)
+	order.events = append(order.events, completedEvent)
+
+	return order, nil
 }
 
 func (order Order) Apply(event domain.Event) Order {
@@ -69,6 +89,10 @@ func (order Order) Apply(event domain.Event) Order {
 	case OrderCancelledEvent:
 		order.Status = OrderStatusCancelled
 		order.CancelledAt = &event.CancelledAt
+
+	case OrderCompletedEvent:
+		order.Status = OrderStatusCompleted
+		order.CompletedAt = &event.CompletedAt
 	}
 
 	return order

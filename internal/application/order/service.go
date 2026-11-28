@@ -89,7 +89,28 @@ func (svc Service) CancelByID(ctx context.Context, id string) (order.Order, erro
 		return order.Order{}, err
 	}
 
-	o = o.Cancel()
+	o, err = o.Cancel()
+	if err != nil {
+		return order.Order{}, fmt.Errorf("%w: %w", apperror.ErrInvalidInput, err)
+	}
+
+	if err := svc.eventRepo.Append(ctx, o.ID, o.Version, o.Events()); err != nil {
+		return order.Order{}, err
+	}
+
+	return o, nil
+}
+
+func (svc Service) CompleteByID(ctx context.Context, id string) (order.Order, error) {
+	o, err := svc.GetByID(ctx, id)
+	if err != nil {
+		return order.Order{}, err
+	}
+
+	o, err = o.Complete()
+	if err != nil {
+		return order.Order{}, fmt.Errorf("%w: %w", apperror.ErrInvalidInput, err)
+	}
 
 	if err := svc.eventRepo.Append(ctx, o.ID, o.Version, o.Events()); err != nil {
 		return order.Order{}, err

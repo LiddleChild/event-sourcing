@@ -1,0 +1,21 @@
+info:
+  name: Complete By ID
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{baseURL}}/orders/{{id}}/complete"
+  auth: inherit
+
+runtime:
+  variables:
+    - name: id
+      value: 3Mjk5MgZ0OUAc7OBrx0OVXwxHO6
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

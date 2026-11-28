@@ -62,3 +62,12 @@ func (h OrderHandler) CancelOrderByID(w http.ResponseWriter, r *http.Request) er
 
 	return httputil.WriteResponse(w, http.StatusOK, toOrderResponse(order))
 }
+
+func (h OrderHandler) CompleteOrderByID(w http.ResponseWriter, r *http.Request) error {
+	order, err := h.orderSvc.CompleteByID(r.Context(), r.PathValue("id"))
+	if err != nil {
+		return err
+	}
+
+	return httputil.WriteResponse(w, http.StatusOK, toOrderResponse(order))
+}

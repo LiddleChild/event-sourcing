@@ -47,6 +47,7 @@ func run() error {
 
 	mux.Handle("POST /orders", httputil.WrapHandler(orderHandler.CreateOrder))
 	mux.Handle("PATCH /orders/{id}/cancel", httputil.WrapHandler(orderHandler.CancelOrderByID))
+	mux.Handle("PATCH /orders/{id}/complete", httputil.WrapHandler(orderHandler.CompleteOrderByID))
 	mux.Handle("GET /orders/{id}", httputil.WrapHandler(orderHandler.GetOrderByID))
 
 	srv := http.Server{
