@@ -1,0 +1,21 @@
+info:
+  name: Cancel By ID
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: "{{baseURL}}/orders/{{id}}/cancel"
+  auth: inherit
+
+runtime:
+  variables:
+    - name: id
+      value: 3Mjcrgn3jn8GG7s0PQj26mZqZci
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

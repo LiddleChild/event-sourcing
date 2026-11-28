@@ -21,3 +21,18 @@ func (OrderCreatedEvent) Name() string {
 func (event OrderCreatedEvent) OccurredAt() time.Time {
 	return event.CreatedAt
 }
+
+var _ domain.Event = OrderCancelledEvent{}
+
+type OrderCancelledEvent struct {
+	ID          string
+	CancelledAt time.Time
+}
+
+func (OrderCancelledEvent) Name() string {
+	return "order.cancelled"
+}
+
+func (event OrderCancelledEvent) OccurredAt() time.Time {
+	return event.CancelledAt
+}

@@ -46,10 +46,19 @@ func (h OrderHandler) CreateOrder(w http.ResponseWriter, r *http.Request) error 
 }
 
 func (h OrderHandler) GetOrderByID(w http.ResponseWriter, r *http.Request) error {
-	found, err := h.orderSvc.GetByID(r.Context(), r.PathValue("id"))
+	order, err := h.orderSvc.GetByID(r.Context(), r.PathValue("id"))
 	if err != nil {
 		return err
 	}
 
-	return httputil.WriteResponse(w, http.StatusOK, toOrderResponse(found))
+	return httputil.WriteResponse(w, http.StatusOK, toOrderResponse(order))
+}
+
+func (h OrderHandler) CancelOrderByID(w http.ResponseWriter, r *http.Request) error {
+	order, err := h.orderSvc.CancelByID(r.Context(), r.PathValue("id"))
+	if err != nil {
+		return err
+	}
+
+	return httputil.WriteResponse(w, http.StatusOK, toOrderResponse(order))
 }

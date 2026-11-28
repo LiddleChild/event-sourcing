@@ -44,7 +44,13 @@ func (model orderEventModel) toDomain() (domain.Event, error) {
 		if err := json.Unmarshal([]byte(model.Data), &event); err != nil {
 			return nil, fmt.Errorf("decode %q order event: %w", model.EventName, err)
 		}
+		return event, nil
 
+	case (domainorder.OrderCancelledEvent{}).Name():
+		var event domainorder.OrderCancelledEvent
+		if err := json.Unmarshal([]byte(model.Data), &event); err != nil {
+			return nil, fmt.Errorf("decode %q order event: %w", model.EventName, err)
+		}
 		return event, nil
 
 	default:

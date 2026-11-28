@@ -77,6 +77,22 @@ func (svc Service) GetByID(ctx context.Context, id string) (order.Order, error) 
 	o := order.New()
 	for _, event := range events {
 		o = o.Apply(event)
+		o.Version++
+	}
+
+	return o, nil
+}
+
+func (svc Service) CancelByID(ctx context.Context, id string) (order.Order, error) {
+	o, err := svc.GetByID(ctx, id)
+	if err != nil {
+		return order.Order{}, err
+	}
+
+	o = o.Cancel()
+
+	if err := svc.eventRepo.Append(ctx, o.ID, o.Version, o.Events()); err != nil {
+		return order.Order{}, err
 	}
 
 	return o, nil

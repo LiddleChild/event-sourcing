@@ -46,6 +46,18 @@ func Create(cmd CreateCommand) (Order, error) {
 	return order, nil
 }
 
+func (order Order) Cancel() Order {
+	cancelledEvent := OrderCancelledEvent{
+		ID:          order.ID,
+		CancelledAt: time.Now(),
+	}
+
+	order = order.Apply(cancelledEvent)
+	order.events = append(order.events, cancelledEvent)
+
+	return order
+}
+
 func (order Order) Apply(event domain.Event) Order {
 	switch event := event.(type) {
 	case OrderCreatedEvent:
@@ -53,6 +65,10 @@ func (order Order) Apply(event domain.Event) Order {
 		order.Status = OrderStatusPending
 		order.Items = event.Items
 		order.CreatedAt = event.CreatedAt
+
+	case OrderCancelledEvent:
+		order.Status = OrderStatusCancelled
+		order.CancelledAt = &event.CancelledAt
 	}
 
 	return order
