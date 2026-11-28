@@ -13,5 +13,4 @@ type Product struct {
 	Description string
 	Price       decimal.Decimal
 	CreatedAt   time.Time
-	Version     uint
 }

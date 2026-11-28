@@ -1,0 +1,21 @@
+info:
+  name: Delete By ID
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{baseURL}}/products/{{id}}"
+  auth: inherit
+
+runtime:
+  variables:
+    - name: id
+      value: 3MjSYHjIdhGwZtbfWXDOkGGHGy8
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

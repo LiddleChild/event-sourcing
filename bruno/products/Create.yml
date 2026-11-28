@@ -1,0 +1,25 @@
+info:
+  name: Create
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseURL}}/products"
+  body:
+    type: json
+    data: |-
+      {
+        "sku": "p-1",
+        "name": "Sample Product",
+        "description": "A sample product",
+        "price": 10000
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

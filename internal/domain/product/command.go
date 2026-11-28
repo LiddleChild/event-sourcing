@@ -15,14 +15,28 @@ type CreateCommand struct {
 }
 
 func Create(cmd CreateCommand) Product {
-	now := time.Now()
 	return Product{
 		ID:          ksuid.New().String(),
 		SKU:         cmd.SKU,
 		Name:        cmd.Name,
 		Description: cmd.Description,
 		Price:       cmd.Price,
-		CreatedAt:   now,
-		Version:     0,
+		CreatedAt:   time.Now(),
 	}
+}
+
+type UpdateCommand struct {
+	SKU         string
+	Name        string
+	Description string
+	Price       decimal.Decimal
+}
+
+func (p Product) Update(cmd UpdateCommand) Product {
+	p.SKU = cmd.SKU
+	p.Name = cmd.Name
+	p.Description = cmd.Description
+	p.Price = cmd.Price
+
+	return p
 }

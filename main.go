@@ -5,6 +5,10 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/LiddleChild/event-soucing/internal/application/product"
+	"github.com/LiddleChild/event-soucing/internal/handler"
+	"github.com/LiddleChild/event-soucing/internal/httputil"
+	"github.com/LiddleChild/event-soucing/internal/infrastructure/sqlite"
 	"github.com/LiddleChild/event-soucing/internal/middleware"
 )
 
@@ -18,7 +22,24 @@ func main() {
 }
 
 func run() error {
+	db, err := sqlite.New("data/sqlite.database")
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+
+	productDatabase := sqlite.NewProductDatabase(db)
+
+	productService := product.NewService(productDatabase)
+	productHandler := handler.NewProductHandler(productService)
+
 	mux := http.NewServeMux()
+
+	mux.Handle("POST /products", httputil.WrapHandler(productHandler.CreateProduct))
+	mux.Handle("GET /products", httputil.WrapHandler(productHandler.ListProducts))
+	mux.Handle("GET /products/{id}", httputil.WrapHandler(productHandler.GetProductByID))
+	mux.Handle("PUT /products/{id}", httputil.WrapHandler(productHandler.UpdateProductByID))
+	mux.Handle("DELETE /products/{id}", httputil.WrapHandler(productHandler.DeleteProductByID))
 
 	srv := http.Server{
 		Addr:    ":8080",
