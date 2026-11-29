@@ -43,34 +43,32 @@ func toEventModel(version uint, event domain.Event, recordedAt time.Time) (event
 func (model eventModel) toDomain() (domain.Event, error) {
 	switch model.EventName {
 	case (domainorder.OrderCreatedEvent{}).Name():
-		var event domainorder.OrderCreatedEvent
-		if err := json.Unmarshal([]byte(model.Data), &event); err != nil {
-			return nil, fmt.Errorf("decode %q event: %w", model.EventName, err)
-		}
-		return event, nil
+		return unmarshalDomainEvent[domainorder.OrderCreatedEvent](model.Data)
 
 	case (domainorder.OrderCancelledEvent{}).Name():
-		var event domainorder.OrderCancelledEvent
-		if err := json.Unmarshal([]byte(model.Data), &event); err != nil {
-			return nil, fmt.Errorf("decode %q event: %w", model.EventName, err)
-		}
-		return event, nil
+		return unmarshalDomainEvent[domainorder.OrderCancelledEvent](model.Data)
 
 	case (domainorder.OrderCompletedEvent{}).Name():
-		var event domainorder.OrderCompletedEvent
-		if err := json.Unmarshal([]byte(model.Data), &event); err != nil {
-			return nil, fmt.Errorf("decode %q event: %w", model.EventName, err)
-		}
-		return event, nil
+		return unmarshalDomainEvent[domainorder.OrderCompletedEvent](model.Data)
 
 	case (domaininventory.InventoryCreatedEvent{}).Name():
-		var event domaininventory.InventoryCreatedEvent
-		if err := json.Unmarshal([]byte(model.Data), &event); err != nil {
-			return nil, fmt.Errorf("decode %q event: %w", model.EventName, err)
-		}
-		return event, nil
+		return unmarshalDomainEvent[domaininventory.InventoryCreatedEvent](model.Data)
+
+	case (domaininventory.InventoryReservedEvent{}).Name():
+		return unmarshalDomainEvent[domaininventory.InventoryReservedEvent](model.Data)
+
+	case (domaininventory.InventoryReceivedEvent{}).Name():
+		return unmarshalDomainEvent[domaininventory.InventoryReceivedEvent](model.Data)
 
 	default:
 		return nil, fmt.Errorf("unknown event %q", model.EventName)
 	}
+}
+
+func unmarshalDomainEvent[E domain.Event](data string) (domain.Event, error) {
+	var event E
+	if err := json.Unmarshal([]byte(data), &event); err != nil {
+		return nil, fmt.Errorf("decode %q event: %w", event.Name(), err)
+	}
+	return event, nil
 }

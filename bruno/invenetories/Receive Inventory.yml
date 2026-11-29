@@ -1,0 +1,27 @@
+info:
+  name: Receive Inventory
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{baseURL}}/inventories/{{id}}/receive"
+  body:
+    type: json
+    data: |-
+      {
+        "amount": 1
+      }
+  auth: inherit
+
+runtime:
+  variables:
+    - name: id
+      value: 3Mla16K8I0F3JoqD0dUREzQWIF1
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

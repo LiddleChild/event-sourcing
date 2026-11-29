@@ -6,6 +6,10 @@ import (
 	"github.com/LiddleChild/event-soucing/internal/domain/inventory"
 )
 
+type ReceiveInventoryRequest struct {
+	Amount uint `json:"amount" validate:"min=1"`
+}
+
 type Inventory struct {
 	ProductID string `json:"product_id"`
 	OnHand    uint   `json:"on_hand"`

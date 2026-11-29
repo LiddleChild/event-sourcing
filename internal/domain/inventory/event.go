@@ -52,3 +52,25 @@ func (event InventoryReservedEvent) Name() string {
 func (event InventoryReservedEvent) OccurredAt() time.Time {
 	return event.ReservedAt
 }
+
+type InventoryReceivedEvent struct {
+	ProductID      string
+	ReceivedAmount uint
+	ReceivedAt     time.Time
+}
+
+func (event InventoryReceivedEvent) AggregateType() string {
+	return "inventory"
+}
+
+func (event InventoryReceivedEvent) AggregateID() string {
+	return event.ProductID
+}
+
+func (event InventoryReceivedEvent) Name() string {
+	return "inventory.received"
+}
+
+func (event InventoryReceivedEvent) OccurredAt() time.Time {
+	return event.ReceivedAt
+}

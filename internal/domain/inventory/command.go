@@ -42,11 +42,30 @@ func (i Inventory) Reserve(amount uint) (Inventory, error) {
 	return i, nil
 }
 
+func (i Inventory) Receive(amount uint) Inventory {
+	event := InventoryReceivedEvent{
+		ProductID:      i.ProductID,
+		ReceivedAmount: amount,
+		ReceivedAt:     time.Now(),
+	}
+
+	i = i.Apply(event)
+	i.events = append(i.events, event)
+
+	return i
+}
+
 func (i Inventory) Apply(event domain.Event) Inventory {
 	switch event := event.(type) {
 	case InventoryCreatedEvent:
 		i.ProductID = event.ProductID
 		i.CreatedAt = event.CreatedAt
+
+	case InventoryReservedEvent:
+		i.Reserved += event.ReservedAmount
+
+	case InventoryReceivedEvent:
+		i.OnHand += event.ReceivedAmount
 	}
 
 	return i

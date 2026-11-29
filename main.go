@@ -56,6 +56,7 @@ func run() error {
 	mux.Handle("GET /orders", httputil.WrapHandler(orderHandler.ListOrder))
 
 	mux.Handle("GET /inventories", httputil.WrapHandler(inventoryHandler.ListInventory))
+	mux.Handle("PATCH /inventories/{id}/receive", httputil.WrapHandler(inventoryHandler.ReceiveInventory))
 
 	srv := http.Server{
 		Addr:    ":8080",

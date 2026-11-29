@@ -46,3 +46,21 @@ func (svc Service) List(ctx context.Context) ([]inventory.Inventory, error) {
 		return b.CreatedAt.Compare(a.CreatedAt)
 	}), nil
 }
+
+type ReceivedCommand struct {
+	ProductID string
+	Amount    uint
+}
+
+func (svc Service) Received(ctx context.Context, cmd ReceivedCommand) error {
+	events, err := svc.eventRepo.ListByID(ctx, "inventory", cmd.ProductID)
+	if err != nil {
+		return err
+	}
+
+	i := inventory.
+		Rehydrate(events...).
+		Receive(cmd.Amount)
+
+	return svc.eventRepo.Append(ctx, i.Version, i.Events())
+}
