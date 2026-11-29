@@ -1,6 +1,7 @@
 package inventory
 
 import (
+	"errors"
 	"time"
 
 	"github.com/LiddleChild/event-soucing/internal/domain"
@@ -24,6 +25,23 @@ func Create(productID string) Inventory {
 	return inventory
 }
 
+func (i Inventory) Reserve(amount uint) (Inventory, error) {
+	if i.OnHand-i.Reserved < amount {
+		return Inventory{}, errors.New("not enough stock")
+	}
+
+	event := InventoryReservedEvent{
+		ProductID:      i.ProductID,
+		ReservedAmount: amount,
+		ReservedAt:     time.Now(),
+	}
+
+	i = i.Apply(event)
+	i.events = append(i.events, event)
+
+	return i, nil
+}
+
 func (i Inventory) Apply(event domain.Event) Inventory {
 	switch event := event.(type) {
 	case InventoryCreatedEvent:
@@ -32,4 +50,15 @@ func (i Inventory) Apply(event domain.Event) Inventory {
 	}
 
 	return i
+}
+
+func Rehydrate(events ...domain.Event) Inventory {
+	inventory := New()
+
+	for _, event := range events {
+		inventory = inventory.Apply(event)
+		inventory.Version++
+	}
+
+	return inventory
 }

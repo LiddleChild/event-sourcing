@@ -8,19 +8,23 @@ import (
 
 	"github.com/LiddleChild/event-soucing/internal/apperror"
 	"github.com/LiddleChild/event-soucing/internal/application"
+	"github.com/LiddleChild/event-soucing/internal/domain/inventory"
 	"github.com/LiddleChild/event-soucing/internal/domain/order"
 )
 
 type Service struct {
+	atomic      application.Atomic
 	eventRepo   application.EventRepository
 	productRepo application.ProductRepository
 }
 
 func NewService(
+	atomic application.Atomic,
 	eventRepo application.EventRepository,
 	productRepo application.ProductRepository,
 ) Service {
 	return Service{
+		atomic:      atomic,
 		eventRepo:   eventRepo,
 		productRepo: productRepo,
 	}
@@ -36,13 +40,27 @@ type CreateOrderItem struct {
 }
 
 func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, error) {
+	inventories := make([]inventory.Inventory, 0)
 	items := make([]order.OrderItem, 0, len(cmd.Items))
-
 	for _, item := range cmd.Items {
 		p, err := svc.productRepo.GetByID(ctx, item.ProductID)
 		if err != nil {
 			return order.Order{}, err
 		}
+
+		events, err := svc.eventRepo.ListByID(ctx, "inventory", p.ID)
+		if err != nil {
+			return order.Order{}, err
+		}
+
+		i, err := inventory.
+			Rehydrate(events...).
+			Reserve(item.Quantity)
+		if err != nil {
+			return order.Order{}, fmt.Errorf("%w: %w", apperror.ErrInvalidInput, err)
+		}
+
+		inventories = append(inventories, i)
 
 		items = append(items, order.OrderItem{
 			ProductID:    p.ID,
@@ -53,14 +71,22 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 		})
 	}
 
-	o, err := order.Create(order.CreateCommand{
-		Items: items,
-	})
+	o, err := order.Create(order.CreateCommand{Items: items})
 	if err != nil {
 		return order.Order{}, fmt.Errorf("%w: %w", apperror.ErrInvalidInput, err)
 	}
 
-	if err := svc.eventRepo.Append(ctx, o.Version, o.Events()); err != nil {
+	err = svc.atomic.Do(ctx, func(ctx context.Context) error {
+		for _, inventory := range inventories {
+			err := svc.eventRepo.Append(ctx, inventory.Version, inventory.Events())
+			if err != nil {
+				return err
+			}
+		}
+
+		return svc.eventRepo.Append(ctx, o.Version, o.Events())
+	})
+	if err != nil {
 		return order.Order{}, err
 	}
 

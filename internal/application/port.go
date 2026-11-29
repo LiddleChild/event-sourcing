@@ -21,3 +21,7 @@ type EventRepository interface {
 	ListByID(ctx context.Context, aggregateType, aggregateID string) ([]domain.Event, error)
 	ListAll(ctx context.Context, aggregateType string) ([]domain.Event, error)
 }
+
+type Atomic interface {
+	Do(ctx context.Context, fn func(ctx context.Context) error) error
+}

@@ -19,3 +19,7 @@ type Inventory struct {
 func (i Inventory) Events() []domain.Event {
 	return i.events
 }
+
+func (i Inventory) AvailableStock() uint {
+	return i.OnHand - i.Reserved
+}

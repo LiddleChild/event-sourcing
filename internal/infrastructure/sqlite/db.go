@@ -2,14 +2,21 @@ package sqlite
 
 import (
 	"database/sql"
+
 	_ "modernc.org/sqlite"
 )
 
-func New(uri string) (*sql.DB, error) {
+type Client struct {
+	*sql.DB
+}
+
+func New(uri string) (*Client, error) {
 	db, err := sql.Open("sqlite", uri)
 	if err != nil {
 		return nil, err
 	}
 
-	return db, nil
+	return &Client{
+		DB: db,
+	}, nil
 }

@@ -28,3 +28,27 @@ func (event InventoryCreatedEvent) Name() string {
 func (event InventoryCreatedEvent) OccurredAt() time.Time {
 	return event.CreatedAt
 }
+
+var _ domain.Event = InventoryReservedEvent{}
+
+type InventoryReservedEvent struct {
+	ProductID      string
+	ReservedAmount uint
+	ReservedAt     time.Time
+}
+
+func (event InventoryReservedEvent) AggregateType() string {
+	return "inventory"
+}
+
+func (event InventoryReservedEvent) AggregateID() string {
+	return event.ProductID
+}
+
+func (event InventoryReservedEvent) Name() string {
+	return "inventory.reserved"
+}
+
+func (event InventoryReservedEvent) OccurredAt() time.Time {
+	return event.ReservedAt
+}

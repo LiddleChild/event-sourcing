@@ -2,7 +2,6 @@ package sqlite
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
 	"time"
 
@@ -13,10 +12,10 @@ import (
 var _ application.EventRepository = (*EventDatabase)(nil)
 
 type EventDatabase struct {
-	client *sql.DB
+	client *Client
 }
 
-func NewEventDatabase(client *sql.DB) *EventDatabase {
+func NewEventDatabase(client *Client) *EventDatabase {
 	return &EventDatabase{client: client}
 }
 

@@ -12,7 +12,11 @@ http:
       {
         "items": [
           {
-            "product_id": "3MjTYVZxc6DtGVmlm1EBJh643EP",
+            "product_id": "3Mla16K8I0F3JoqD0dUREzQWIF1",
+            "quantity": 2
+          },
+          {
+            "product_id": "3Mla69naRrOgHDg34jOX2LIXwmO",
             "quantity": 1
           }
         ]

@@ -14,10 +14,10 @@ import (
 var _ application.ProductRepository = (*ProductDatabase)(nil)
 
 type ProductDatabase struct {
-	client *sql.DB
+	client *Client
 }
 
-func NewProductDatabase(client *sql.DB) *ProductDatabase {
+func NewProductDatabase(client *Client) *ProductDatabase {
 	return &ProductDatabase{client: client}
 }
 

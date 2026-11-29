@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/LiddleChild/event-soucing/internal/application/inventory"
 	"github.com/LiddleChild/event-soucing/internal/application/order"
 	"github.com/LiddleChild/event-soucing/internal/application/product"
 	"github.com/LiddleChild/event-soucing/internal/handler"
@@ -33,10 +34,12 @@ func run() error {
 	eventDatabase := sqlite.NewEventDatabase(db)
 
 	productService := product.NewService(eventDatabase, productDatabase)
-	orderService := order.NewService(eventDatabase, productDatabase)
+	orderService := order.NewService(db, eventDatabase, productDatabase)
+	inventoryService := inventory.NewService(eventDatabase)
 
 	productHandler := handler.NewProductHandler(productService)
 	orderHandler := handler.NewOrderHandler(orderService)
+	inventoryHandler := handler.NewInventoryHandler(inventoryService)
 
 	mux := http.NewServeMux()
 
@@ -51,6 +54,8 @@ func run() error {
 	mux.Handle("PATCH /orders/{id}/complete", httputil.WrapHandler(orderHandler.CompleteOrderByID))
 	mux.Handle("GET /orders/{id}", httputil.WrapHandler(orderHandler.GetOrderByID))
 	mux.Handle("GET /orders", httputil.WrapHandler(orderHandler.ListOrder))
+
+	mux.Handle("GET /inventories", httputil.WrapHandler(inventoryHandler.ListInventory))
 
 	srv := http.Server{
 		Addr:    ":8080",
