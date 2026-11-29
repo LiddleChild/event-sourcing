@@ -149,7 +149,33 @@ func (svc Service) CancelByID(ctx context.Context, id string) (order.Order, erro
 		return order.Order{}, fmt.Errorf("%w: %w", apperror.ErrInvalidInput, err)
 	}
 
-	if err := svc.eventRepo.Append(ctx, o.Version, o.Events()); err != nil {
+	inventories := make([]inventory.Inventory, 0, len(o.Items))
+	for _, item := range o.Items {
+		events, err := svc.eventRepo.ListByID(ctx, "inventory", item.ProductID)
+		if err != nil {
+			return order.Order{}, err
+		}
+
+		i, err := inventory.
+			Rehydrate(events...).
+			Release(item.Quantity)
+		if err != nil {
+			return order.Order{}, fmt.Errorf("%w: %w", apperror.ErrInvalidInput, err)
+		}
+
+		inventories = append(inventories, i)
+	}
+
+	err = svc.atomic.Do(ctx, func(ctx context.Context) error {
+		for _, inventory := range inventories {
+			if err := svc.eventRepo.Append(ctx, inventory.Version, inventory.Events()); err != nil {
+				return err
+			}
+		}
+
+		return svc.eventRepo.Append(ctx, o.Version, o.Events())
+	})
+	if err != nil {
 		return order.Order{}, err
 	}
 

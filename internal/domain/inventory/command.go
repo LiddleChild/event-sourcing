@@ -55,6 +55,23 @@ func (i Inventory) Receive(amount uint) Inventory {
 	return i
 }
 
+func (i Inventory) Release(amount uint) (Inventory, error) {
+	if amount > i.Reserved {
+		return Inventory{}, errors.New("cannot release more than reserved")
+	}
+
+	event := InventoryReleasedEvent{
+		ProductID:      i.ProductID,
+		ReleasedAmount: amount,
+		ReleasedAt:     time.Now(),
+	}
+
+	i = i.Apply(event)
+	i.events = append(i.events, event)
+
+	return i, nil
+}
+
 func (i Inventory) Apply(event domain.Event) Inventory {
 	switch event := event.(type) {
 	case InventoryCreatedEvent:
@@ -66,6 +83,9 @@ func (i Inventory) Apply(event domain.Event) Inventory {
 
 	case InventoryReceivedEvent:
 		i.OnHand += event.ReceivedAmount
+
+	case InventoryReleasedEvent:
+		i.Reserved -= event.ReleasedAmount
 	}
 
 	return i

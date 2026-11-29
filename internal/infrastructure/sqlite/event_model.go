@@ -60,6 +60,9 @@ func (model eventModel) toDomain() (domain.Event, error) {
 	case (domaininventory.InventoryReceivedEvent{}).Name():
 		return unmarshalDomainEvent[domaininventory.InventoryReceivedEvent](model.Data)
 
+	case (domaininventory.InventoryReleasedEvent{}).Name():
+		return unmarshalDomainEvent[domaininventory.InventoryReleasedEvent](model.Data)
+
 	default:
 		return nil, fmt.Errorf("unknown event %q", model.EventName)
 	}
