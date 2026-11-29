@@ -96,3 +96,25 @@ func (event InventoryReleasedEvent) Name() string {
 func (event InventoryReleasedEvent) OccurredAt() time.Time {
 	return event.ReleasedAt
 }
+
+type InventoryDeductedEvent struct {
+	ProductID      string
+	DeductedAmount uint
+	DeductedAt     time.Time
+}
+
+func (event InventoryDeductedEvent) AggregateType() string {
+	return "inventory"
+}
+
+func (event InventoryDeductedEvent) AggregateID() string {
+	return event.ProductID
+}
+
+func (event InventoryDeductedEvent) Name() string {
+	return "inventory.deducted"
+}
+
+func (event InventoryDeductedEvent) OccurredAt() time.Time {
+	return event.DeductedAt
+}

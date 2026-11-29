@@ -72,6 +72,23 @@ func (i Inventory) Release(amount uint) (Inventory, error) {
 	return i, nil
 }
 
+func (i Inventory) Deduct(amount uint) (Inventory, error) {
+	if amount > i.Reserved {
+		return Inventory{}, errors.New("cannot deduct more than reserved")
+	}
+
+	event := InventoryDeductedEvent{
+		ProductID:      i.ProductID,
+		DeductedAmount: amount,
+		DeductedAt:     time.Now(),
+	}
+
+	i = i.Apply(event)
+	i.events = append(i.events, event)
+
+	return i, nil
+}
+
 func (i Inventory) Apply(event domain.Event) Inventory {
 	switch event := event.(type) {
 	case InventoryCreatedEvent:
@@ -86,6 +103,10 @@ func (i Inventory) Apply(event domain.Event) Inventory {
 
 	case InventoryReleasedEvent:
 		i.Reserved -= event.ReleasedAmount
+
+	case InventoryDeductedEvent:
+		i.OnHand -= event.DeductedAmount
+		i.Reserved -= event.DeductedAmount
 	}
 
 	return i
