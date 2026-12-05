@@ -45,7 +45,7 @@ func (h InventoryHandler) ReceiveInventory(w http.ResponseWriter, r *http.Reques
 		return fmt.Errorf("%w: %v", apperror.ErrInvalidInput, err)
 	}
 
-	if err := h.inventorySvc.Received(r.Context(), inventory.ReceivedCommand{
+	if err := h.inventorySvc.Receive(r.Context(), inventory.ReceivedCommand{
 		ProductID: r.PathValue("id"),
 		Amount:    req.Amount,
 	}); err != nil {

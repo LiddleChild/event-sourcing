@@ -1,0 +1,12 @@
+services:
+  redis:
+    image: redis:8-alpine
+    container_name: my-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./data/redis:/data
+    environment:
+      - REDIS_ARGS=--requirepass your_password_here --appendonly yes
+    restart: unless-stopped
+

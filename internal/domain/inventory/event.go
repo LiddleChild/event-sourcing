@@ -14,7 +14,7 @@ type InventoryCreatedEvent struct {
 }
 
 func (event InventoryCreatedEvent) AggregateType() string {
-	return "inventory"
+	return domain.AggregateTypeInventory
 }
 
 func (event InventoryCreatedEvent) AggregateID() string {
@@ -22,7 +22,7 @@ func (event InventoryCreatedEvent) AggregateID() string {
 }
 
 func (event InventoryCreatedEvent) Name() string {
-	return "inventory.created"
+	return domain.EventTypeInventoryCreated
 }
 
 func (event InventoryCreatedEvent) OccurredAt() time.Time {
@@ -38,7 +38,7 @@ type InventoryReservedEvent struct {
 }
 
 func (event InventoryReservedEvent) AggregateType() string {
-	return "inventory"
+	return domain.AggregateTypeInventory
 }
 
 func (event InventoryReservedEvent) AggregateID() string {
@@ -46,7 +46,7 @@ func (event InventoryReservedEvent) AggregateID() string {
 }
 
 func (event InventoryReservedEvent) Name() string {
-	return "inventory.reserved"
+	return domain.EventTypeInventoryReserved
 }
 
 func (event InventoryReservedEvent) OccurredAt() time.Time {
@@ -60,7 +60,7 @@ type InventoryReceivedEvent struct {
 }
 
 func (event InventoryReceivedEvent) AggregateType() string {
-	return "inventory"
+	return domain.AggregateTypeInventory
 }
 
 func (event InventoryReceivedEvent) AggregateID() string {
@@ -68,7 +68,7 @@ func (event InventoryReceivedEvent) AggregateID() string {
 }
 
 func (event InventoryReceivedEvent) Name() string {
-	return "inventory.received"
+	return domain.EventTypeInventoryReceived
 }
 
 func (event InventoryReceivedEvent) OccurredAt() time.Time {
@@ -82,7 +82,7 @@ type InventoryReleasedEvent struct {
 }
 
 func (event InventoryReleasedEvent) AggregateType() string {
-	return "inventory"
+	return domain.AggregateTypeInventory
 }
 
 func (event InventoryReleasedEvent) AggregateID() string {
@@ -90,7 +90,7 @@ func (event InventoryReleasedEvent) AggregateID() string {
 }
 
 func (event InventoryReleasedEvent) Name() string {
-	return "inventory.released"
+	return domain.EventTypeInventoryReleased
 }
 
 func (event InventoryReleasedEvent) OccurredAt() time.Time {
@@ -104,7 +104,7 @@ type InventoryDeductedEvent struct {
 }
 
 func (event InventoryDeductedEvent) AggregateType() string {
-	return "inventory"
+	return domain.AggregateTypeInventory
 }
 
 func (event InventoryDeductedEvent) AggregateID() string {
@@ -112,7 +112,7 @@ func (event InventoryDeductedEvent) AggregateID() string {
 }
 
 func (event InventoryDeductedEvent) Name() string {
-	return "inventory.deducted"
+	return domain.EventTypeInventoryDeducted
 }
 
 func (event InventoryDeductedEvent) OccurredAt() time.Time {

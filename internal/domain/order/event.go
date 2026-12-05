@@ -15,7 +15,7 @@ type OrderCreatedEvent struct {
 }
 
 func (event OrderCreatedEvent) AggregateType() string {
-	return "order"
+	return domain.AggregateTypeOrder
 }
 
 func (event OrderCreatedEvent) AggregateID() string {
@@ -23,7 +23,7 @@ func (event OrderCreatedEvent) AggregateID() string {
 }
 
 func (event OrderCreatedEvent) Name() string {
-	return "order.created"
+	return domain.EventTypeOrderCreated
 }
 
 func (event OrderCreatedEvent) OccurredAt() time.Time {
@@ -38,7 +38,7 @@ type OrderCancelledEvent struct {
 }
 
 func (event OrderCancelledEvent) AggregateType() string {
-	return "order"
+	return domain.AggregateTypeOrder
 }
 
 func (event OrderCancelledEvent) AggregateID() string {
@@ -46,7 +46,7 @@ func (event OrderCancelledEvent) AggregateID() string {
 }
 
 func (event OrderCancelledEvent) Name() string {
-	return "order.cancelled"
+	return domain.EventTypeOrderCancelled
 }
 
 func (event OrderCancelledEvent) OccurredAt() time.Time {
@@ -61,7 +61,7 @@ type OrderCompletedEvent struct {
 }
 
 func (event OrderCompletedEvent) AggregateType() string {
-	return "order"
+	return domain.AggregateTypeOrder
 }
 
 func (event OrderCompletedEvent) AggregateID() string {
@@ -69,7 +69,7 @@ func (event OrderCompletedEvent) AggregateID() string {
 }
 
 func (event OrderCompletedEvent) Name() string {
-	return "order.completed"
+	return domain.EventTypeOrderCompleted
 }
 
 func (event OrderCompletedEvent) OccurredAt() time.Time {

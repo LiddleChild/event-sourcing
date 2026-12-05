@@ -8,25 +8,29 @@ import (
 
 	"github.com/LiddleChild/event-soucing/internal/apperror"
 	"github.com/LiddleChild/event-soucing/internal/application"
+	"github.com/LiddleChild/event-soucing/internal/domain"
 	"github.com/LiddleChild/event-soucing/internal/domain/inventory"
 	"github.com/LiddleChild/event-soucing/internal/domain/order"
 )
 
 type Service struct {
-	atomic      application.Atomic
-	eventRepo   application.EventRepository
-	productRepo application.ProductRepository
+	atomic         application.Atomic
+	eventRepo      application.EventRepository
+	productRepo    application.ProductRepository
+	eventPublisher application.EventPublisher
 }
 
 func NewService(
 	atomic application.Atomic,
 	eventRepo application.EventRepository,
 	productRepo application.ProductRepository,
+	eventPublisher application.EventPublisher,
 ) Service {
 	return Service{
-		atomic:      atomic,
-		eventRepo:   eventRepo,
-		productRepo: productRepo,
+		atomic:         atomic,
+		eventRepo:      eventRepo,
+		productRepo:    productRepo,
+		eventPublisher: eventPublisher,
 	}
 }
 
@@ -48,7 +52,7 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 			return order.Order{}, err
 		}
 
-		events, err := svc.eventRepo.ListByID(ctx, "inventory", p.ID)
+		events, err := svc.eventRepo.ListByID(ctx, domain.AggregateTypeInventory, p.ID)
 		if err != nil {
 			return order.Order{}, err
 		}
@@ -90,11 +94,19 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 		return order.Order{}, err
 	}
 
+	for _, inventory := range inventories {
+		for _, event := range inventory.Events() {
+			if err := svc.eventPublisher.Publish(ctx, event); err != nil {
+				return order.Order{}, err
+			}
+		}
+	}
+
 	return o, nil
 }
 
 func (svc Service) List(ctx context.Context) ([]order.Order, error) {
-	events, err := svc.eventRepo.ListAll(ctx, "order")
+	events, err := svc.eventRepo.ListAll(ctx, domain.AggregateTypeOrder)
 	switch {
 	case err != nil:
 		return nil, err
@@ -121,7 +133,7 @@ func (svc Service) List(ctx context.Context) ([]order.Order, error) {
 }
 
 func (svc Service) GetByID(ctx context.Context, id string) (order.Order, error) {
-	events, err := svc.eventRepo.ListByID(ctx, "order", id)
+	events, err := svc.eventRepo.ListByID(ctx, domain.AggregateTypeOrder, id)
 	switch {
 	case err != nil:
 		return order.Order{}, err
@@ -146,7 +158,7 @@ func (svc Service) CancelByID(ctx context.Context, id string) (order.Order, erro
 
 	inventories := make([]inventory.Inventory, 0, len(o.Items))
 	for _, item := range o.Items {
-		events, err := svc.eventRepo.ListByID(ctx, "inventory", item.ProductID)
+		events, err := svc.eventRepo.ListByID(ctx, domain.AggregateTypeInventory, item.ProductID)
 		if err != nil {
 			return order.Order{}, err
 		}
@@ -179,6 +191,14 @@ func (svc Service) CancelByID(ctx context.Context, id string) (order.Order, erro
 		return order.Order{}, err
 	}
 
+	for _, inventory := range inventories {
+		for _, event := range inventory.Events() {
+			if err := svc.eventPublisher.Publish(ctx, event); err != nil {
+				return order.Order{}, err
+			}
+		}
+	}
+
 	return o, nil
 }
 
@@ -190,7 +210,7 @@ func (svc Service) CompleteByID(ctx context.Context, id string) (order.Order, er
 
 	inventories := make([]inventory.Inventory, 0, len(o.Items))
 	for _, item := range o.Items {
-		events, err := svc.eventRepo.ListByID(ctx, "inventory", item.ProductID)
+		events, err := svc.eventRepo.ListByID(ctx, domain.AggregateTypeInventory, item.ProductID)
 		if err != nil {
 			return order.Order{}, err
 		}
@@ -221,6 +241,14 @@ func (svc Service) CompleteByID(ctx context.Context, id string) (order.Order, er
 	})
 	if err != nil {
 		return order.Order{}, err
+	}
+
+	for _, inventory := range inventories {
+		for _, event := range inventory.Events() {
+			if err := svc.eventPublisher.Publish(ctx, event); err != nil {
+				return order.Order{}, err
+			}
+		}
 	}
 
 	return o, nil

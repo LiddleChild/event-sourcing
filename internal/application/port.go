@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/LiddleChild/event-soucing/internal/domain"
+	"github.com/LiddleChild/event-soucing/internal/domain/inventory"
 	"github.com/LiddleChild/event-soucing/internal/domain/product"
 )
 
@@ -22,6 +23,15 @@ type EventRepository interface {
 	ListAll(ctx context.Context, aggregateType string) ([]domain.Event, error)
 }
 
+type EventPublisher interface {
+	Publish(ctx context.Context, event domain.Event) error
+}
+
 type Atomic interface {
 	Do(ctx context.Context, fn func(ctx context.Context) error) error
+}
+
+type InventoryProjectionRepository interface {
+	GetByID(ctx context.Context, id string) (inventory.Inventory, error)
+	Save(ctx context.Context, inventory inventory.Inventory) error
 }

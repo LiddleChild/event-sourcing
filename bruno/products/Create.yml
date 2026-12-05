@@ -10,10 +10,10 @@ http:
     type: json
     data: |-
       {
-        "sku": "p-2",
-        "name": "iPhone Duo",
-        "description": "A foldable phone",
-        "price": 7990000
+        "sku": "p-1",
+        "name": "test",
+        "description": "test",
+        "price": 199
       }
   auth: inherit
 

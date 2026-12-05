@@ -13,17 +13,20 @@ import (
 )
 
 type Service struct {
-	eventRepo   application.EventRepository
-	productRepo application.ProductRepository
+	eventRepo      application.EventRepository
+	productRepo    application.ProductRepository
+	eventPublisher application.EventPublisher
 }
 
 func NewService(
 	eventRepo application.EventRepository,
 	productRepo application.ProductRepository,
+	eventPublisher application.EventPublisher,
 ) Service {
 	return Service{
-		eventRepo:   eventRepo,
-		productRepo: productRepo,
+		eventRepo:      eventRepo,
+		productRepo:    productRepo,
+		eventPublisher: eventPublisher,
 	}
 }
 
@@ -61,6 +64,12 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (product.Produ
 
 	if err := svc.eventRepo.Append(ctx, i.Version, i.Events()); err != nil {
 		return product.Product{}, err
+	}
+
+	for _, event := range i.Events() {
+		if err := svc.eventPublisher.Publish(ctx, event); err != nil {
+			return product.Product{}, err
+		}
 	}
 
 	return p, nil
