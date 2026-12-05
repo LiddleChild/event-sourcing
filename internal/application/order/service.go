@@ -2,6 +2,7 @@ package order
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -18,6 +19,7 @@ type Service struct {
 	eventRepo      application.EventRepository
 	productRepo    application.ProductRepository
 	eventPublisher application.EventPublisher
+	orderRepo      application.OrderProjectionRepository
 }
 
 func NewService(
@@ -25,12 +27,14 @@ func NewService(
 	eventRepo application.EventRepository,
 	productRepo application.ProductRepository,
 	eventPublisher application.EventPublisher,
+	orderRepo application.OrderProjectionRepository,
 ) Service {
 	return Service{
 		atomic:         atomic,
 		eventRepo:      eventRepo,
 		productRepo:    productRepo,
 		eventPublisher: eventPublisher,
+		orderRepo:      orderRepo,
 	}
 }
 
@@ -99,6 +103,11 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 			if err := svc.eventPublisher.Publish(ctx, event); err != nil {
 				return order.Order{}, err
 			}
+		}
+	}
+	for _, event := range o.Events() {
+		if err := svc.eventPublisher.Publish(ctx, event); err != nil {
+			return order.Order{}, err
 		}
 	}
 
@@ -199,6 +208,12 @@ func (svc Service) CancelByID(ctx context.Context, id string) (order.Order, erro
 		}
 	}
 
+	for _, event := range o.Events() {
+		if err := svc.eventPublisher.Publish(ctx, event); err != nil {
+			return order.Order{}, err
+		}
+	}
+
 	return o, nil
 }
 
@@ -251,5 +266,26 @@ func (svc Service) CompleteByID(ctx context.Context, id string) (order.Order, er
 		}
 	}
 
+	for _, event := range o.Events() {
+		if err := svc.eventPublisher.Publish(ctx, event); err != nil {
+			return order.Order{}, err
+		}
+	}
+
 	return o, nil
+}
+
+func (svc Service) ConsumeEvent(ctx context.Context, event domain.Event) error {
+	o, err := svc.orderRepo.GetByID(ctx, event.AggregateID())
+	switch {
+	case errors.Is(err, apperror.ErrNotFound):
+		o = order.New()
+	case err != nil:
+		return err
+	}
+
+	o = o.Apply(event)
+	o.Version++
+
+	return svc.orderRepo.Save(ctx, o)
 }

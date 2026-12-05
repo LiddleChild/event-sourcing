@@ -42,14 +42,15 @@ func run() error {
 	productDatabase := sqlite.NewProductDatabase(db)
 	eventDatabase := sqlite.NewEventDatabase(db)
 	inventoryProjectionDatabase := sqlite.NewInventoryProjectionDatabase(db)
+	orderProjectionDatabase := sqlite.NewOrderProjectionDatabase(db)
 
 	productService := product.NewService(eventDatabase, productDatabase, eventPublisher)
-	orderService := order.NewService(db, eventDatabase, productDatabase, eventPublisher)
+	orderService := order.NewService(db, eventDatabase, productDatabase, eventPublisher, orderProjectionDatabase)
 	inventoryService := inventory.NewService(eventDatabase, inventoryProjectionDatabase, eventPublisher)
 
 	// queue
 
-	eventConsumer := redisqueue.NewEventConsumer(inventoryService)
+	eventConsumer := redisqueue.NewEventConsumer(inventoryService, orderService)
 
 	queueMux := asynq.NewServeMux()
 

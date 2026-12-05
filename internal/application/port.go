@@ -5,6 +5,7 @@ import (
 
 	"github.com/LiddleChild/event-soucing/internal/domain"
 	"github.com/LiddleChild/event-soucing/internal/domain/inventory"
+	"github.com/LiddleChild/event-soucing/internal/domain/order"
 	"github.com/LiddleChild/event-soucing/internal/domain/product"
 )
 
@@ -34,4 +35,9 @@ type Atomic interface {
 type InventoryProjectionRepository interface {
 	GetByID(ctx context.Context, id string) (inventory.Inventory, error)
 	Save(ctx context.Context, inventory inventory.Inventory) error
+}
+
+type OrderProjectionRepository interface {
+	GetByID(ctx context.Context, id string) (order.Order, error)
+	Save(ctx context.Context, order order.Order) error
 }
