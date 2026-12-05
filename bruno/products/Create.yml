@@ -10,10 +10,10 @@ http:
     type: json
     data: |-
       {
-        "sku": "p-1",
+        "sku": "p-2",
         "name": "test",
         "description": "test",
-        "price": 199
+        "price": 10000
       }
   auth: inherit
 

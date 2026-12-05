@@ -10,14 +10,14 @@ http:
     type: json
     data: |-
       {
-        "amount": 12
+        "amount": 5
       }
   auth: inherit
 
 runtime:
   variables:
     - name: id
-      value: 3N2wcQoP7LxoKZ0eE6XSraRGoe1
+      value: 3N30MJRyMCXg1LobEedHhSWdXAj
 
 settings:
   encodeUrl: true
