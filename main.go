@@ -11,8 +11,8 @@ import (
 	"github.com/LiddleChild/event-soucing/internal/application/inventory"
 	"github.com/LiddleChild/event-soucing/internal/application/order"
 	"github.com/LiddleChild/event-soucing/internal/application/product"
-	"github.com/LiddleChild/event-soucing/internal/handler"
 	"github.com/LiddleChild/event-soucing/internal/httputil"
+	httpapi "github.com/LiddleChild/event-soucing/internal/infrastructure/http"
 	"github.com/LiddleChild/event-soucing/internal/infrastructure/redisqueue"
 	"github.com/LiddleChild/event-soucing/internal/infrastructure/sqlite"
 	"github.com/LiddleChild/event-soucing/internal/middleware"
@@ -58,9 +58,9 @@ func run() error {
 
 	// HTTP
 
-	productHandler := handler.NewProductHandler(productService)
-	orderHandler := handler.NewOrderHandler(orderService)
-	inventoryHandler := handler.NewInventoryHandler(inventoryService)
+	productHandler := httpapi.NewProductHandler(productService)
+	orderHandler := httpapi.NewOrderHandler(orderService)
+	inventoryHandler := httpapi.NewInventoryHandler(inventoryService)
 
 	httpMux := http.NewServeMux()
 
