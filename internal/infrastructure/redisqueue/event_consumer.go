@@ -2,6 +2,7 @@ package redisqueue
 
 import (
 	"context"
+	"log/slog"
 
 	"github.com/LiddleChild/event-soucing/internal/application/inventory"
 	"github.com/LiddleChild/event-soucing/internal/application/order"
@@ -27,6 +28,19 @@ func NewEventConsumer(
 }
 
 func (c *EventConsumer) Handle(ctx context.Context, t *asynq.Task) error {
+	if err := c.handle(ctx, t); err != nil {
+		slog.Error(
+			"error occured while consuming task",
+			"error", err.Error(),
+		)
+
+		return err
+	}
+
+	return nil
+}
+
+func (c *EventConsumer) handle(ctx context.Context, t *asynq.Task) error {
 	event, err := toDomainEvent(t)
 	if err != nil {
 		return err
