@@ -77,6 +77,7 @@ func run() error {
 	httpMux.Handle("GET /orders", httputil.WrapHandler(orderHandler.ListOrder))
 
 	httpMux.Handle("GET /inventories", httputil.WrapHandler(inventoryHandler.ListInventory))
+	httpMux.Handle("GET /inventories/{id}", httputil.WrapHandler(inventoryHandler.GetInventoryByID))
 	httpMux.Handle("PATCH /inventories/{id}/receive", httputil.WrapHandler(inventoryHandler.ReceiveInventory))
 
 	termCh := make(chan os.Signal, 1)

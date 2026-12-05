@@ -34,10 +34,12 @@ type Atomic interface {
 
 type InventoryProjectionRepository interface {
 	GetByID(ctx context.Context, id string) (inventory.Inventory, error)
+	List(ctx context.Context) ([]inventory.Inventory, error)
 	Save(ctx context.Context, inventory inventory.Inventory) error
 }
 
 type OrderProjectionRepository interface {
 	GetByID(ctx context.Context, id string) (order.Order, error)
+	List(ctx context.Context) ([]order.Order, error)
 	Save(ctx context.Context, order order.Order) error
 }

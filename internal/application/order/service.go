@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
-	"slices"
 
 	"github.com/LiddleChild/event-soucing/internal/apperror"
 	"github.com/LiddleChild/event-soucing/internal/application"
@@ -115,33 +113,14 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 }
 
 func (svc Service) List(ctx context.Context) ([]order.Order, error) {
-	events, err := svc.eventRepo.ListAll(ctx, domain.AggregateTypeOrder)
-	switch {
-	case err != nil:
-		return nil, err
-	case len(events) == 0:
-		return nil, apperror.ErrNotFound
-	}
-
-	orderMaps := make(map[string]order.Order)
-	for _, event := range events {
-		o, ok := orderMaps[event.AggregateID()]
-		if !ok {
-			o = order.New()
-		}
-
-		o = o.Apply(event)
-		o.Version++
-
-		orderMaps[event.AggregateID()] = o
-	}
-
-	return slices.SortedFunc(maps.Values(orderMaps), func(a, b order.Order) int {
-		return b.CreatedAt.Compare(a.CreatedAt)
-	}), nil
+	return svc.orderRepo.List(ctx)
 }
 
 func (svc Service) GetByID(ctx context.Context, id string) (order.Order, error) {
+	return svc.orderRepo.GetByID(ctx, id)
+}
+
+func (svc Service) getFromEvents(ctx context.Context, id string) (order.Order, error) {
 	events, err := svc.eventRepo.ListByID(ctx, domain.AggregateTypeOrder, id)
 	switch {
 	case err != nil:
@@ -160,7 +139,7 @@ func (svc Service) GetByID(ctx context.Context, id string) (order.Order, error) 
 }
 
 func (svc Service) CancelByID(ctx context.Context, id string) (order.Order, error) {
-	o, err := svc.GetByID(ctx, id)
+	o, err := svc.getFromEvents(ctx, id)
 	if err != nil {
 		return order.Order{}, err
 	}
@@ -218,7 +197,7 @@ func (svc Service) CancelByID(ctx context.Context, id string) (order.Order, erro
 }
 
 func (svc Service) CompleteByID(ctx context.Context, id string) (order.Order, error) {
-	o, err := svc.GetByID(ctx, id)
+	o, err := svc.getFromEvents(ctx, id)
 	if err != nil {
 		return order.Order{}, err
 	}

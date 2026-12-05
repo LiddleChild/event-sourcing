@@ -1,7 +1,7 @@
 info:
   name: Receive Inventory
   type: http
-  seq: 2
+  seq: 3
 
 http:
   method: PATCH
@@ -10,14 +10,14 @@ http:
     type: json
     data: |-
       {
-        "amount": 2
+        "amount": 12
       }
   auth: inherit
 
 runtime:
   variables:
     - name: id
-      value: 3N2uY0x0T0uVEMI0FAYoEOg2xnz
+      value: 3N2wcQoP7LxoKZ0eE6XSraRGoe1
 
 settings:
   encodeUrl: true

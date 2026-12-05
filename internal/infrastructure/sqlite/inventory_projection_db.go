@@ -52,6 +52,39 @@ where product_id = ?`
 	return value, nil
 }
 
+func (db InventoryProjectionDatabase) List(ctx context.Context) ([]inventory.Inventory, error) {
+	const query = `
+select product_id, on_hand, reserved, created_at, version
+from inventory_projections
+order by created_at desc, product_id asc`
+
+	rows, err := db.client.QueryContext(ctx, query)
+	if err != nil {
+		return nil, fmt.Errorf("list inventory projections: %w", err)
+	}
+	defer rows.Close()
+
+	inventories := make([]inventory.Inventory, 0)
+	for rows.Next() {
+		var model inventoryProjectionModel
+		if err := rows.Scan(&model.ProductID, &model.OnHand, &model.Reserved, &model.CreatedAt, &model.Version); err != nil {
+			return nil, fmt.Errorf("scan inventory projection: %w", err)
+		}
+
+		value, err := model.toDomain()
+		if err != nil {
+			return nil, fmt.Errorf("convert inventory projection %q: %w", model.ProductID, err)
+		}
+
+		inventories = append(inventories, value)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate inventory projections: %w", err)
+	}
+
+	return inventories, nil
+}
+
 func (db InventoryProjectionDatabase) Save(ctx context.Context, value inventory.Inventory) error {
 	const query = `
 insert into inventory_projections (product_id, on_hand, reserved, created_at, version)

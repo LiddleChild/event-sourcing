@@ -35,6 +35,15 @@ func (h InventoryHandler) ListInventory(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
+func (h InventoryHandler) GetInventoryByID(w http.ResponseWriter, r *http.Request) error {
+	inventory, err := h.inventorySvc.GetByID(r.Context(), r.PathValue("id"))
+	if err != nil {
+		return err
+	}
+
+	return httputil.WriteResponse(w, http.StatusOK, toInventory(inventory))
+}
+
 func (h InventoryHandler) ReceiveInventory(w http.ResponseWriter, r *http.Request) error {
 	var req ReceiveInventoryRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
