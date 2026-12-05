@@ -68,7 +68,7 @@ func (svc Service) Receive(ctx context.Context, cmd ReceivedCommand) error {
 		return err
 	}
 
-	i := inventory.
+	i := inventory.New().
 		Rehydrate(events...).
 		Receive(cmd.Amount)
 
@@ -94,8 +94,5 @@ func (svc Service) ConsumeEvent(ctx context.Context, event domain.Event) error {
 		return err
 	}
 
-	i = i.Apply(event)
-	i.Version++
-
-	return svc.inventoryRepo.Save(ctx, i)
+	return svc.inventoryRepo.Save(ctx, i.Rehydrate(event))
 }

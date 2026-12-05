@@ -112,13 +112,11 @@ func (i Inventory) Apply(event domain.Event) Inventory {
 	return i
 }
 
-func Rehydrate(events ...domain.Event) Inventory {
-	inventory := New()
-
+func (i Inventory) Rehydrate(events ...domain.Event) Inventory {
 	for _, event := range events {
-		inventory = inventory.Apply(event)
-		inventory.Version++
+		i = i.Apply(event)
+		i.Version++
 	}
 
-	return inventory
+	return i
 }

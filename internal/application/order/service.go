@@ -61,7 +61,7 @@ func (svc Service) Create(ctx context.Context, cmd CreateCommand) (order.Order, 
 			return order.Order{}, err
 		}
 
-		i, err := inventory.
+		i, err := inventory.New().
 			Rehydrate(events...).
 			Reserve(item.Quantity)
 		if err != nil {
@@ -172,7 +172,7 @@ func (svc Service) CancelByID(ctx context.Context, id string) (order.Order, erro
 			return order.Order{}, err
 		}
 
-		i, err := inventory.
+		i, err := inventory.New().
 			Rehydrate(events...).
 			Release(item.Quantity)
 		if err != nil {
@@ -230,7 +230,7 @@ func (svc Service) CompleteByID(ctx context.Context, id string) (order.Order, er
 			return order.Order{}, err
 		}
 
-		i, err := inventory.
+		i, err := inventory.New().
 			Rehydrate(events...).
 			Deduct(item.Quantity)
 		if err != nil {
@@ -284,8 +284,5 @@ func (svc Service) ConsumeEvent(ctx context.Context, event domain.Event) error {
 		return err
 	}
 
-	o = o.Apply(event)
-	o.Version++
-
-	return svc.orderRepo.Save(ctx, o)
+	return svc.orderRepo.Save(ctx, o.Rehydrate(event))
 }

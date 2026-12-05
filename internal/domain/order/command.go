@@ -97,3 +97,11 @@ func (order Order) Apply(event domain.Event) Order {
 
 	return order
 }
+
+func (order Order) Rehydrate(events ...domain.Event) Order {
+	for _, event := range events {
+		order = order.Apply(event)
+		order.Version++
+	}
+	return order
+}
