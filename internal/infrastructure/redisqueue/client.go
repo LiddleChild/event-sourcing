@@ -1,6 +1,8 @@
 package redisqueue
 
-import "github.com/hibiken/asynq"
+import (
+	"github.com/hibiken/asynq"
+)
 
 type Publisher struct {
 	*asynq.Client
@@ -24,7 +26,9 @@ func NewConsumer(addr string) *Consumer {
 			asynq.RedisClientOpt{
 				Addr: addr,
 			},
-			asynq.Config{},
+			asynq.Config{
+				Concurrency: 1,
+			},
 		),
 	}
 }
